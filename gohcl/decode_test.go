@@ -592,6 +592,23 @@ func TestDecodeBody(t *testing.T) {
 			},
 			0,
 		},
+		{
+			map[string]interface{}{
+				"noodle": map[string]interface{}{
+					"type": "rice",
+				},
+			},
+			makeInstantiateType(struct {
+				Noodle map[string]string `hcl:"noodle,block"`
+			}{}),
+			func(gotI interface{}) bool {
+				noodle := gotI.(struct {
+					Noodle map[string]string `hcl:"noodle,block"`
+				}).Noodle
+				return noodle["type"] == "rice"
+			},
+			0,
+		},
 
 		{
 			map[string]interface{}{
