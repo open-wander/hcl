@@ -364,6 +364,11 @@ func (d *Decoder) decodeBodyToMap(body hcl.Body, ctx *hcl.EvalContext, v reflect
 func (d *Decoder) decodeBlockToValue(block *hcl.Block, ctx *hcl.EvalContext, v reflect.Value) hcl.Diagnostics {
 	diags := d.decodeBodyToValue(block.Body, ctx, v)
 
+	// A block decoded into a map has no struct tags for labels or ranges.
+	if v.Kind() == reflect.Map {
+		return diags
+	}
+
 	blockTags := getFieldTags(v.Type())
 	for li, lv := range block.Labels {
 		lfieldIdx := blockTags.Labels[li].FieldIndex
